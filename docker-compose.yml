@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: springmed
+      POSTGRES_USER: springmed
+      POSTGRES_PASSWORD: springmed
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U springmed -d springmed"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/springmed
+      DB_USER: springmed
+      DB_PASSWORD: springmed
+      JWT_SECRET: segredo-local-de-teste
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:
